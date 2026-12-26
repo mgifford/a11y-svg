@@ -1315,7 +1315,10 @@ const App = () => {
     async function handleOptimize(customSvg, override = {}) {
         setA11yStatus(`Processing SVG... ${new Date().toLocaleTimeString()}`);
 
-        const { intent: effectiveIntent, meta: effectiveMeta } = { ...accessibilityRef.current, ...override };
+        const { intent: chosenIntent, meta: effectiveMeta } = { ...accessibilityRef.current, ...override };
+        // An image without any text would be worse than a decorative one. The panel asks for a title.
+        const hasText = Boolean(effectiveMeta.title.trim() || effectiveMeta.desc.trim());
+        const effectiveIntent = chosenIntent === 'informational' && !hasText ? 'decorative' : chosenIntent;
 
         try {
             const sourceCode = typeof customSvg === 'string' ? customSvg : svgInput;

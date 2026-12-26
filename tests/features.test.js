@@ -223,6 +223,10 @@ describe('Critical Feature Tests', () => {
             assert.ok(appJsContent.includes("if (e.target.checked) onIntentChange('informational')"));
         });
 
+        it('should not export an image without any text alternative', () => {
+            assert.match(handleOptimize, /chosenIntent === 'informational' && !hasText \? 'decorative'/);
+        });
+
         it('should keep role="img" and the ids that aria-labelledby needs', () => {
             assert.match(handleOptimize, /cleanupIds: false/);
             assert.match(handleOptimize, /keepRoleAttr: true/);
