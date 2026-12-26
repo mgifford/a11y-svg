@@ -11,14 +11,15 @@
     "test": "npm run test:regression && npm run test:features && npm run test:jsdom",
     "svgo": "svgo -c svgo.config.mjs -f ./svg -o ./svg",
     "svg:lint": "svglint svg/*.svg",
-    "axe": "axe --tags wcag2a,wcag2aa --exit file://$(pwd)/index.html",
-    "pa11y": "pa11y --standard WCAG2AA --threshold 0 file://$(pwd)/index.html",
+    "axe": "node tests/accessibility.check.js axe",
+    "pa11y": "node tests/accessibility.check.js pa11y",
     "qa": "npm run test && npm run svg:lint && npm run axe && npm run pa11y"
   },
   "devDependencies": {
-    "@axe-core/cli": "^4.14.1",
+    "axe-core": "^4.14.1",
     "jsdom": "^31.3.0",
     "pa11y": "^10.0.0",
+    "puppeteer": "^25.16.0",
     "svglint": "^4.2.1",
     "svgo": "^4.1.0"
   }

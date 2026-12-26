@@ -2245,7 +2245,7 @@ const App = () => {
     // Shared styles for the dark-mode independent-color indicator in the preview row
     const darkSwatchStyle = (color) =>
         `width:16px; height:16px; background:${color}; border:2px solid #555; border-radius: 2px; flex-shrink: 0;`;
-    const darkDiffersBadgeStyle = 'font-size: 0.6rem; color: #888; flex-shrink: 0;';
+    const darkDiffersBadgeStyle = 'font-size: 0.6rem; color: var(--text-secondary); flex-shrink: 0;';
 
     return h('div', { class: 'app-layout' }, [
         
@@ -2304,8 +2304,7 @@ const App = () => {
                         }
                     },
                     onDragOver: handleDragOver,
-                    onDrop: handleDrop,
-                    'aria-label': 'Drop or pick an SVG file'
+                    onDrop: handleDrop
                 }, [
                     h('div', { class: 'dropzone-title' }, 'Drop SVG to load'),
                     h('div', { class: 'dropzone-hint' }, 'Supports drag & drop, paste, or file picker')
@@ -2313,7 +2312,7 @@ const App = () => {
                 h('div', { class: 'input-actions' }, [
                     h('button', { class: 'small secondary', onClick: fetchRandomSvg, title: 'Load new sample' }, 'Random')
                 ]),
-                h('input', { type: 'file', accept: 'image/svg+xml', ref: fileInputRef, style: 'display:none', onChange: handleFileInputChange })
+                h('input', { type: 'file', accept: 'image/svg+xml', ref: fileInputRef, style: 'display:none', 'aria-label': 'SVG file', onChange: handleFileInputChange })
             ]),
 
             // Accessibility Intent Card
@@ -2419,6 +2418,7 @@ const App = () => {
                             value: bgLight,
                             onChange: (e) => setBgLight(e.target.value),
                             placeholder: '#ffffff',
+                            'aria-label': 'Light mode background color',
                             style: 'flex: 1; padding: 0.25rem; font-family: monospace; font-size: 0.8rem; border: 1px solid var(--border);'
                         })
                     ]),
@@ -2436,6 +2436,7 @@ const App = () => {
                             value: bgDark,
                             onChange: (e) => setBgDark(e.target.value),
                             placeholder: '#121212',
+                            'aria-label': 'Dark mode background color',
                             style: 'flex: 1; padding: 0.25rem; font-family: monospace; font-size: 0.8rem; border: 1px solid var(--border);'
                         })
                     ])
@@ -2565,7 +2566,7 @@ const App = () => {
                                     style: darkDiffersBadgeStyle,
                                     title: 'Light and dark mode colors are independent'
                                 }, '≠') : null,
-                                h('span', { style: 'font-size: 0.65rem; color: #666; margin-left: auto;' }, `(T${isLarge ? 'L' : ''})`),
+                                h('span', { style: 'font-size: 0.65rem; color: var(--text-secondary); margin-left: auto;' }, `(T${isLarge ? 'L' : ''})`),
                              ]),
                              // Light color row
                              h('div', { style: 'display: flex; gap: 0.25rem; align-items: center; width: 100%;' }, [
@@ -2574,6 +2575,7 @@ const App = () => {
                                        type: 'color', 
                                        style: 'width:24px; height:24px; padding:0; border:1px solid #ccc; background:none; cursor: pointer;',
                                        title: 'Light mode color (only affects light mode)',
+                                       'aria-label': `Pick light mode color for ${c}`,
                                        value: getSafeColorPickerValue(c, '#000000'),
                                        onInput: (e) => {
                                            const newColor = e.target.value;
@@ -2600,6 +2602,7 @@ const App = () => {
                                        type: 'text',
                                        style: 'flex: 1; min-width: 80px; padding: 0.25rem; font-family: monospace; font-size: 0.75rem; border: 1px solid var(--border);',
                                        placeholder: 'light color',
+                                       'aria-label': `Light mode color for ${c}`,
                                        value: c,
                                        onBlur: (e) => {
                                            const newColor = e.target.value;
@@ -2659,6 +2662,7 @@ const App = () => {
                                        type: 'color', 
                                        style: 'width:24px; height:24px; padding:0; border:1px solid #ccc; background:none; cursor: pointer;',
                                        title: 'Dark mode color (only affects dark mode)',
+                                       'aria-label': `Pick dark mode color for ${c}`,
                                        value: getSafeColorPickerValue(darkModeColor, getSafeColorPickerValue(c, '#000000')),
                                        onInput: (e) => {
                                            const newDarkColor = e.target.value;
@@ -2682,6 +2686,7 @@ const App = () => {
                                        type: 'text',
                                        style: 'flex: 1; min-width: 80px; padding: 0.25rem; font-family: monospace; font-size: 0.75rem; border: 1px solid var(--border);',
                                        placeholder: 'dark color',
+                                       'aria-label': `Dark mode color for ${c}`,
                                        value: darkModeColor,
                                        onBlur: (e) => {
                                            const newDarkColor = e.target.value;
@@ -2844,7 +2849,7 @@ const App = () => {
                                     style: darkDiffersBadgeStyle,
                                     title: 'Light and dark mode colors are independent'
                                 }, '≠') : null,
-                                h('span', { style: 'font-size: 0.65rem; color: #666; margin-left: auto;' }, '(G)'),
+                                h('span', { style: 'font-size: 0.65rem; color: var(--text-secondary); margin-left: auto;' }, '(G)'),
                              ]),
                              // Light color row
                              h('div', { style: 'display: flex; gap: 0.25rem; align-items: center; width: 100%;' }, [
@@ -2853,6 +2858,7 @@ const App = () => {
                                        type: 'color', 
                                        style: 'width:24px; height:24px; padding:0; border:1px solid #ccc; background:none; cursor: pointer;',
                                        title: 'Light mode color (only affects light mode)',
+                                       'aria-label': `Pick light mode color for ${c}`,
                                        value: getSafeColorPickerValue(c, '#ffffff'),
                                        onInput: (e) => {
                                            const newColor = e.target.value;
@@ -2879,6 +2885,7 @@ const App = () => {
                                        type: 'text',
                                        style: 'flex: 1; min-width: 80px; padding: 0.25rem; font-family: monospace; font-size: 0.75rem; border: 1px solid var(--border);',
                                        placeholder: 'light color',
+                                       'aria-label': `Light mode color for ${c}`,
                                        value: c,
                                        onBlur: (e) => {
                                            const newColor = e.target.value;
@@ -2934,6 +2941,7 @@ const App = () => {
                                        type: 'color', 
                                        style: 'width:24px; height:24px; padding:0; border:1px solid #ccc; background:none; cursor: pointer;',
                                        title: 'Dark mode color (only affects dark mode)',
+                                       'aria-label': `Pick dark mode color for ${c}`,
                                        value: getSafeColorPickerValue(darkModeColor, getSafeColorPickerValue(c, '#ffffff')),
                                        onInput: (e) => {
                                            const newDarkColor = e.target.value;
@@ -2957,6 +2965,7 @@ const App = () => {
                                        type: 'text',
                                        style: 'flex: 1; min-width: 80px; padding: 0.25rem; font-family: monospace; font-size: 0.75rem; border: 1px solid var(--border);',
                                        placeholder: 'dark color',
+                                       'aria-label': `Dark mode color for ${c}`,
                                        value: darkModeColor,
                                        onBlur: (e) => {
                                            const newDarkColor = e.target.value;

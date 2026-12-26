@@ -18,6 +18,7 @@
 :root {
     --bg-body: #ffffff;
     --text-body: #1a1a1a;
+    --text-secondary: #595959;
     --primary: #005a9c;
     --primary-text: #ffffff;
     --border: #ced4da;
@@ -31,6 +32,7 @@
     :root {
         --bg-body: #121212;
         --text-body: #e0e0e0;
+        --text-secondary: #b3b3b3;
         --primary: #90caf9;
         --primary-text: #000000;
         --border: #6e6e6e; /* raise contrast for borders in dark */
@@ -45,6 +47,7 @@
 :root[data-theme="light"] {
     --bg-body: #ffffff;
     --text-body: #1a1a1a;
+    --text-secondary: #595959;
     --primary: #005a9c;
     --primary-text: #ffffff;
     --primary-light: rgba(0, 90, 156, 0.1);
@@ -58,6 +61,7 @@
 :root[data-theme="dark"] {
     --bg-body: #121212;
     --text-body: #e0e0e0;
+    --text-secondary: #b3b3b3;
     --primary: #90caf9;
     --primary-text: #000000;
     --border: #6e6e6e; /* ensure ≥3:1 against #121212 */
@@ -201,6 +205,11 @@ header p {
 }
 
 .input-card {
+    /* This card is light in dark mode too, so it needs the light mode colors */
+    --text-body: #1a1a1a;
+    --text-secondary: #1b5e20;
+    --primary: #005a9c;
+    --focus-ring: #005a9c;
     border: 1px solid #2e7d32;
     background: #e8f5e9;
     border-radius: 8px;
@@ -290,6 +299,7 @@ header p {
 .meta-field input,
 .meta-field textarea {
     width: 100%;
+    box-sizing: border-box;
     border: 1px solid var(--border);
     border-radius: 6px;
     padding: 0.5rem;
@@ -307,11 +317,11 @@ header p {
 .meta-hint {
     margin: 0;
     font-size: 0.85rem;
-    color: #8a6d3b;
+    color: var(--text-secondary);
 }
 
 .meta-hint.warning {
-    color: #b94a48;
+    color: var(--error);
 }
 
 /* Sidebar resizer (between sidebar and main content) */
@@ -339,7 +349,7 @@ header p {
     font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: #888;
+    color: var(--text-secondary);
     font-weight: 600;
 }
 
@@ -566,10 +576,10 @@ button.small {
     min-width: 2.5rem;
     text-align: center;
 }
-.pass { background-color: var(--success); color: white; }
-.fail { background-color: var(--error); color: white; }
+.pass { background-color: #2e7d32; color: white; }
+.fail { background-color: #c62828; color: white; }
 .aa { background-color: #1976d2; color: white; }
-.aaa { background-color: #00897b; color: white; }
+.aaa { background-color: #00796b; color: white; }
 .advisory { background-color: #f9a825; color: #1a1a1a; }
 
 .contrast-guidance {
@@ -660,6 +670,7 @@ dialog h3 { margin-top: 0; }
     gap: 0.25rem;
 }
 .lint-panel .lint-header {
+    flex-shrink: 0;
     font-weight: 600;
     padding: 0.35rem 0.5rem;
     display: flex;
@@ -684,6 +695,8 @@ dialog h3 { margin-top: 0; }
     cursor: pointer;
     color: var(--text-body);
     line-height: 1;
+    min-width: 24px;
+    min-height: 24px;
     padding: 0.1rem 0.35rem;
 }
 .lint-close:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
@@ -706,7 +719,7 @@ dialog h3 { margin-top: 0; }
     padding: 0.15rem 0.4rem;
     border-radius: 4px;
 }
-.lint-action .suggest { font-size:0.82rem; color:#444; }
+.lint-action .suggest { font-size:0.82rem; color: var(--text-secondary); }
 
 /* Scrollbar styling (WebKit) */
 .lint-panel .lint-list::-webkit-scrollbar { width: 12px; height: 12px; }
@@ -829,7 +842,7 @@ dialog h3 { margin-top: 0; }
     font-size: 0.7rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #6c757d;
+    color: var(--text-secondary);
 }
 
 .editor-body {
@@ -900,7 +913,7 @@ dialog h3 { margin-top: 0; }
 
 .loaded-file {
     font-size: 0.75rem;
-    color: #666;
+    color: var(--text-secondary);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -908,7 +921,7 @@ dialog h3 { margin-top: 0; }
 
 .drag-hint {
     font-size: 0.8rem;
-    color: #6c757d;
+    color: var(--text-secondary);
 }
 
 .editor-body > .code-panel {
@@ -935,6 +948,7 @@ dialog h3 { margin-top: 0; }
 .code-shell textarea {
     flex: 1;
     width: 100%;
+    box-sizing: border-box; /* Otherwise the padding hides the last lines */
     height: 100%;
     border: none;
     resize: none;
@@ -1019,7 +1033,7 @@ dialog h3 { margin-top: 0; }
 .editor-footnote {
     padding: 0.55rem 1rem;
     font-size: 0.75rem;
-    color: #6c757d;
+    color: var(--text-secondary);
     border-top: 1px dashed var(--border);
     background: var(--card-bg);
 }
@@ -1035,7 +1049,7 @@ dialog h3 { margin-top: 0; }
 
 .chip-label {
     font-size: 0.7rem;
-    color: #6c757d;
+    color: var(--text-secondary);
     text-transform: uppercase;
     letter-spacing: 0.08em;
 }
@@ -1109,7 +1123,7 @@ dialog h3 { margin-top: 0; }
 
 .intent-option small {
     font-size: 0.75rem;
-    color: var(--text-secondary, #666);
+    color: var(--text-secondary);
     line-height: 1.3;
 }
 
