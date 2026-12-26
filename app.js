@@ -19,6 +19,7 @@ import { h, render } from 'https://esm.sh/preact@10.19.3';
 import { useState, useEffect, useRef, useMemo, useLayoutEffect, useCallback } from 'https://esm.sh/preact@10.19.3/hooks';
 import { optimize } from 'https://esm.sh/svgo@3.2.0/dist/svgo.browser.js';
 import xmlFormatter from 'https://esm.sh/xml-formatter@3.6.0';
+import { AiDraft } from './ai-draft-panel.js';
 
 // --- Utils & Helpers ---
 
@@ -666,10 +667,11 @@ const App = () => {
             return { display: 'Informative', statusClass: isGood ? 'status-green' : '' };
         };
 
-        const handleInlineMetaChange = (field, value) => {
+        const handleInlineMetaChange = (field, value) => updateMeta({ ...meta, [field]: value });
+
+        const updateMeta = (updatedMeta) => {
             setUserHasInteracted(true);
             metaIsDirtyRef.current = true;
-            const updatedMeta = { ...meta, [field]: value };
             setMeta(updatedMeta);
             // Keep intent as informational while editing — don't unmount the fields
             // mid-keystroke just because the title is temporarily empty.
@@ -2359,6 +2361,11 @@ const App = () => {
                 
                 // Show title/desc fields ONLY when meaningful
                 intent !== 'decorative' && h('div', { class: 'meta-fields', style: 'margin-top: 1rem;' }, [
+                    svgInput && h(AiDraft, {
+                        key: originalCode, // A new SVG needs a new draft
+                        getSvg: () => latestSvgRef.current || svgInput,
+                        onUse: updateMeta
+                    }),
                     h('label', { class: 'meta-field' }, [
                         h('span', {}, 'Title *'),
                         h('input', {
@@ -2367,13 +2374,9 @@ const App = () => {
                             placeholder: 'Short, unique title (1-3 words)',
                             required: true,
                             'aria-required': 'true',
-                            onInput: (e) => handleInlineMetaChange('title', e.target.value),
-                            onBlur: () => {
-                                if (!String(meta.title || '').trim()) {
-                                    setIntent('decorative');
-                                    setMeta({ title: '', desc: '' });
-                                }
-                            }
+                            // Do not switch to decorative on blur: that removes these fields
+                            // while someone is moving through them with the keyboard
+                            onInput: (e) => handleInlineMetaChange('title', e.target.value)
                         })
                     ]),
                     h('label', { class: 'meta-field' }, [
