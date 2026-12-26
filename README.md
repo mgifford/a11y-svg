@@ -159,15 +159,20 @@ Transparency about AI use is a first-class concern for this project.
 
 ### Was AI used to build this project?
 
-**Yes.** [GitHub Copilot Coding Agent](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/coding-agent/about-github-copilot-coding-agent) has been used throughout development to implement features, write tests, refactor code, and author documentation — including this file. OpenAI Codex (GPT-5) was also used for development and documentation updates related to title validation and contrast guidance. The `.github/copilot-instructions.md` and `AGENTS.md` files provide the instructions and guardrails that govern how agents operate in this repository.
+**Yes.** [GitHub Copilot Coding Agent](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/coding-agent/about-github-copilot-coding-agent) has been used throughout development to implement features, write tests, refactor code, and author documentation — including this file. OpenAI Codex (GPT-5) was also used for development and documentation updates related to title validation and contrast guidance. Claude Code was used to add the optional AI drafts, with their tests and documentation. The `.github/copilot-instructions.md` and `AGENTS.md` files provide the instructions and guardrails that govern how agents operate in this repository.
 
 ### Is AI used when running the program?
 
-**No.** The browser application (`index.html` / `app.js`) contains no AI API calls, no model inference, and no calls to any external LLM service. All SVG optimization, accessibility analysis, contrast checking, and theme generation are performed by deterministic, rule-based JavaScript running entirely in the user's browser.
+**Only if you ask for it.** When an SVG is marked as "Meaningful", you can click **Draft with AI** to get a suggested title and description. Everything else, including SVG optimization, accessibility checks, contrast checking, and theme generation, is deterministic, rule-based JavaScript running in the user's browser.
 
 ### Is browser-based AI enabled in this application?
 
-**No.** The application does not use the [Chrome Built-in AI APIs](https://developer.chrome.com/docs/ai/built-in) (`window.ai`, Prompt API, Summarization API, etc.), WebLLM, Transformers.js, or any other browser-native or in-page inference engine. No model weights are downloaded or executed client-side.
+**Optional, and off until you click.** Drafts use the [Prompt API](https://developer.chrome.com/docs/ai/prompt-api) with the browser's own on-device model. No external AI service is used, and the SVG stays on the device.
+
+- The button only appears in browsers that have a model which accepts images, such as recent desktop versions of Chrome on [supported hardware](https://developer.chrome.com/docs/ai/prompt-api#hardware-requirements).
+- If the browser does not have its model yet, the button says that it will download it. This can be several gigabytes, and happens once.
+- The model gets a picture of the SVG and the text in it. It does not know why the image is used, so a person needs to check every draft. Nothing changes in the SVG until you choose **Use this draft**.
+- Drafts are in English.
 
 ### AI in CI/CD
 
@@ -177,11 +182,11 @@ The [Accessibility Scanner workflow](.github/workflows/accessibility-scanner.yml
 
 | Context | AI used? | Tool |
 |---------|----------|------|
-| Building / coding the project | ✅ Yes | GitHub Copilot Coding Agent; OpenAI Codex (GPT-5) |
-| Writing tests and documentation | ✅ Yes | GitHub Copilot Coding Agent; OpenAI Codex (GPT-5) |
+| Building / coding the project | ✅ Yes | GitHub Copilot Coding Agent; OpenAI Codex (GPT-5); Claude Code |
+| Writing tests and documentation | ✅ Yes | GitHub Copilot Coding Agent; OpenAI Codex (GPT-5); Claude Code |
 | CI/CD accessibility issue triage | ✅ Yes | GitHub Copilot (issue assignment) |
-| Running the browser application | ❌ No | — |
-| Browser-based / client-side AI | ❌ No | — |
+| Running the browser application | ❌ Not by default | — |
+| Drafting a title and description | ⚪ Only when clicked | The browser's on-device model (Prompt API) |
 
 > **AGENTS.md instruction**: AI agents contributing to this project MUST keep this section accurate and up to date. Only list tools that were genuinely used. See the [AI Disclosure instruction in AGENTS.md](AGENTS.md#documentation-expectations) for the full requirement.
 
@@ -200,6 +205,8 @@ Contributions are welcome! Please ensure:
 a11y-svg/
 ├── index.html          # Main application entry point
 ├── app.js              # Preact application (ES modules via CDN)
+├── ai-draft.js         # Optional title and description drafts (Prompt API)
+├── ai-draft-panel.js   # Interface for the drafts
 ├── styles.css          # Application styles with theme support
 ├── package.json        # Dev dependencies for QA scripts
 ├── svgo.config.mjs     # SVGO configuration preserving a11y attributes
@@ -215,6 +222,7 @@ a11y-svg/
    ├── contrast.test.js   # Contrast calculation validation
    ├── regression.test.js # Regression harness (23 tests)
    ├── features.test.js   # Feature and integration coverage
+   ├── ai-draft.test.js   # Optional AI drafts, with a stand-in for the model
    └── ui.test.js         # DOM structure and JSDOM validation
 ```
 
