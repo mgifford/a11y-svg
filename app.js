@@ -533,6 +533,9 @@ const App = () => {
         const [tempIntent, setTempIntent] = useState('decorative');
         const [meta, setMeta] = useState({ title: '', desc: '' });
         const metaIsDirtyRef = useRef(false);
+        // The current values, for functions that run after a delay
+        const accessibilityRef = useRef(null);
+        accessibilityRef.current = { intent, meta };
         const [colors, setColors] = useState([]);
         const [darkModeColors, setDarkModeColors] = useState({});
         const prevColorsRef = useRef([]);
@@ -625,8 +628,12 @@ const App = () => {
         }, [recentHighlightTokens, hoveredColor]);
 
         const onIntentChange = (newIntent) => {
+            const newMeta = newIntent === 'decorative' ? { title: '', desc: '' } : { ...meta };
             setIntent(newIntent);
+            setMeta(newMeta);
             setUserHasInteracted(true);
+            skipNextAutoOptimizeRef.current = true; // This updates the code itself
+            handleOptimize(latestSvgRef.current || svgInput || '', { intent: newIntent, meta: newMeta });
         };
 
         const looksLikeFilename = (s) => {
@@ -1308,8 +1315,10 @@ const App = () => {
     async function handleOptimize(customSvg, override = {}) {
         setA11yStatus(`Processing SVG... ${new Date().toLocaleTimeString()}`);
 
-        const currentIntent = override.intent ?? intent;
-        const currentMeta = override.meta ?? meta;
+        const { intent: chosenIntent, meta: effectiveMeta } = { ...accessibilityRef.current, ...override };
+        // An image without any text would be worse than a decorative one. The panel asks for a title.
+        const hasText = Boolean(effectiveMeta.title.trim() || effectiveMeta.desc.trim());
+        const effectiveIntent = chosenIntent === 'informational' && !hasText ? 'decorative' : chosenIntent;
 
         try {
             const sourceCode = typeof customSvg === 'string' ? customSvg : svgInput;
@@ -1323,26 +1332,6 @@ const App = () => {
             // Force namespace if missing (fix for some browsers)
             if (!svgEl.getAttribute('xmlns')) {
                 svgEl.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-            }
-
-            const existingMeta = extractMetaFromSvg(sourceCode);
-            const effectiveMeta = {
-                title: (currentMeta.title || '').trim() || existingMeta.title || '',
-                desc: (currentMeta.desc || '').trim() || existingMeta.desc || ''
-            };
-            const effectiveIntent = (currentIntent === 'decorative' && (effectiveMeta.title || effectiveMeta.desc))
-                ? 'informational'
-                : currentIntent;
-
-            if (!metaIsDirtyRef.current) {
-                if (meta.title !== effectiveMeta.title || meta.desc !== effectiveMeta.desc) {
-                    skipNextAutoOptimizeRef.current = true;
-                    setMeta(effectiveMeta);
-                }
-                if (intent !== effectiveIntent) {
-                    skipNextAutoOptimizeRef.current = true;
-                    setIntent(effectiveIntent);
-                }
             }
 
             // 2. A11y Wizard
@@ -1363,17 +1352,17 @@ const App = () => {
                     titleEl = doc.createElementNS('http://www.w3.org/2000/svg', 'title');
                     svgEl.prepend(titleEl);
                 }
-                titleEl.textContent = effectiveMeta.title;
+                titleEl.textContent = effectiveMeta.title.trim();
                 const titleId = ensureElementId(titleEl, 'title', doc);
 
                 // Handle Desc
                 let descEl = svgEl.querySelector('desc');
-                if (effectiveMeta.desc) {
+                if (effectiveMeta.desc.trim()) {
                     if (!descEl) {
                         descEl = doc.createElementNS('http://www.w3.org/2000/svg', 'desc');
                         titleEl.after(descEl);
                     }
-                    descEl.textContent = effectiveMeta.desc;
+                    descEl.textContent = effectiveMeta.desc.trim();
                     const descId = ensureElementId(descEl, 'desc', doc);
 
                     const labelledTokens = new Set(
@@ -1506,7 +1495,11 @@ const App = () => {
                                 overrides: {
                                     removeViewBox: false,
                                     removeTitle: false,
-                                    removeDesc: false
+                                    removeDesc: false,
+                                    // aria-labelledby needs the ids, and SVGO does not count that as using them
+                                    cleanupIds: false,
+                                    // Removes role="img" by default
+                                    removeUnknownsAndDefaults: { keepRoleAttr: true }
                                 }
                             }
                         },
@@ -1549,7 +1542,7 @@ const App = () => {
             const nextDesc = parsedMeta.desc || '';
             if (nextTitle !== meta.title || nextDesc !== meta.desc) {
                 setMeta({ title: nextTitle, desc: nextDesc });
-                setIntent(nextTitle ? 'informational' : 'decorative');
+                setIntent(nextTitle || nextDesc ? 'informational' : 'decorative');
             }
         }
         try {
@@ -1594,7 +1587,7 @@ const App = () => {
             const tText = (tEl && tEl.textContent) ? tEl.textContent.trim() : '';
             const dText = (dEl && dEl.textContent) ? dEl.textContent.trim() : '';
             setMeta({ title: tText, desc: dText });
-            setIntent(tText ? 'informational' : 'decorative');
+            setIntent(tText || dText ? 'informational' : 'decorative');
             metaIsDirtyRef.current = false;
         } catch (e) { /* ignore parse errors */ }
 
@@ -2327,12 +2320,7 @@ const App = () => {
                             value: 'decorative',
                             checked: intent === 'decorative',
                             onChange: (e) => {
-                                if (e.target.checked) {
-                                    setIntent('decorative');
-                                    setMeta({ title: '', desc: '' });
-                                    metaIsDirtyRef.current = true;
-                                    setUserHasInteracted(true);
-                                }
+                                if (e.target.checked) onIntentChange('decorative');
                             }
                         }),
                         h('span', { class: 'intent-label' }, 'Decorative'),
@@ -2345,11 +2333,7 @@ const App = () => {
                             value: 'meaningful',
                             checked: intent !== 'decorative',
                             onChange: (e) => {
-                                if (e.target.checked) {
-                                    setIntent('informational');
-                                    metaIsDirtyRef.current = false;
-                                    setUserHasInteracted(true);
-                                }
+                                if (e.target.checked) onIntentChange('informational');
                             }
                         }),
                         h('span', { class: 'intent-label' }, 'Meaningful'),
