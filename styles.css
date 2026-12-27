@@ -1201,3 +1201,82 @@ dialog h3 { margin-top: 0; }
 .lint-item[data-type="accessible-name"] .lint-message {
     font-weight: 500;
 }
+
+/* Small windows, which includes large ones that are zoomed in: one column that
+   scrolls as a whole, instead of panels that each scroll. */
+@media (max-width: 900px), (max-height: 500px) {
+    body {
+        height: auto;
+        overflow: visible;
+    }
+
+    #app {
+        height: auto;
+    }
+
+    .app-layout {
+        flex-direction: column;
+        overflow: visible;
+    }
+
+    .sidebar {
+        width: auto !important; /* Overrides the width from dragging the resizer */
+        overflow: visible;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .main-content {
+        overflow: visible;
+    }
+
+    .sidebar-resizer,
+    .editor-resizer {
+        display: none;
+    }
+
+    .lint-panel {
+        max-height: none;
+    }
+
+    .color-list {
+        grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .preview-container {
+        grid-template-columns: 100% !important; /* Overrides the split from dragging the resizer */
+    }
+
+    .preview-pane {
+        min-height: 200px;
+    }
+
+    .preview-pane:first-child {
+        border-radius: 8px 8px 0 0;
+    }
+
+    .preview-pane:last-child {
+        border-radius: 0 0 8px 8px;
+    }
+
+    .preview-resizer {
+        display: none;
+    }
+
+    .lint-item {
+        flex-wrap: wrap;
+        gap: 0.35rem;
+    }
+
+    .lint-message {
+        flex-basis: 100%;
+        overflow-wrap: anywhere;
+    }
+
+    .lint-action {
+        flex-wrap: wrap;
+        margin-left: 0;
+    }
+}
