@@ -232,4 +232,38 @@ describe('Critical Feature Tests', () => {
             assert.match(handleOptimize, /keepRoleAttr: true/);
         });
     });
+
+    describe('Title and description of a loaded SVG', () => {
+        // Run the function from app.js itself
+        const start = appJsContent.indexOf('const extractMetaFromSvg = ');
+        const source = appJsContent.slice(start, appJsContent.indexOf('\n        };', start) + 11);
+        const { DOMParser } = new JSDOM('').window;
+        const extractMetaFromSvg = new Function('DOMParser', `${source} return extractMetaFromSvg;`)(DOMParser);
+        const extract = (attributes, content = '') => (
+            extractMetaFromSvg(`<svg xmlns="http://www.w3.org/2000/svg" ${attributes}>${content}</svg>`)
+        );
+
+        it('should read the title and description', () => {
+            assert.deepEqual(extract('', '<title> Bird </title><desc>A blue bird.</desc>'), { title: 'Bird', desc: 'A blue bird.' });
+            assert.deepEqual(extract(''), { title: '', desc: '' });
+            assert.deepEqual(extractMetaFromSvg('no svg'), { title: '', desc: '' });
+        });
+
+        it('should use an aria-label as the title', () => {
+            assert.equal(extract('aria-label="Blue box"').title, 'Blue box');
+            assert.equal(extract('aria-label="Blue box"', '<title>Box</title>').title, 'Blue box');
+            assert.equal(extract('aria-label=" "', '<title>Box</title>').title, 'Box');
+        });
+
+        it('should ignore an aria-label that aria-labelledby overrides', () => {
+            assert.equal(extract('aria-label="Old" aria-labelledby="t"', '<title id="t">New</title>').title, 'New');
+            assert.equal(extract('aria-label="Old" aria-labelledby="gone"', '<title id="t">New</title>').title, 'Old');
+        });
+
+        it('should prefer the name of the SVG over names of its parts', () => {
+            const part = '<g><title>Bar 1</title><desc>Part</desc></g>';
+            assert.deepEqual(extract('aria-label="Sales"', part), { title: 'Sales', desc: '' });
+            assert.equal(extract('', `${part}<title>Sales</title>`).title, 'Sales');
+        });
+    });
 });
