@@ -254,6 +254,26 @@ header p {
     margin-top: 0.75rem;
 }
 
+.load-message {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--text-body);
+    overflow-wrap: anywhere;
+}
+
+.load-message.error {
+    color: #b71c1c;
+}
+
+.preview-link {
+    display: none;
+    color: var(--primary);
+}
+
+.main-content:focus {
+    outline: none; /* Only focused by the link to it */
+}
+
 .intent-card {
     border: 1px solid var(--border);
     border-radius: 8px;
@@ -1237,6 +1257,11 @@ dialog h3 { margin-top: 0; }
 
     .lint-panel {
         max-height: none;
+    }
+
+    .preview-link {
+        display: inline-block;
+        padding: 0.25rem 0;
     }
 
     .color-list {

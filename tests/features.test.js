@@ -266,4 +266,16 @@ describe('Critical Feature Tests', () => {
             assert.equal(extract('', `${part}<title>Sales</title>`).title, 'Sales');
         });
     });
+
+    describe('Loading an SVG', () => {
+        it('should show which SVG was loaded, or that loading failed', () => {
+            assert.match(appJsContent, /loadError\s*\? h\('p', \{ class: 'load-message error' \}, loadError\)/);
+            assert.ok(appJsContent.includes('`Loaded: ${currentFileName} `'));
+        });
+
+        it('should link to the preview, which is further down in small windows', () => {
+            assert.ok(appJsContent.includes("href: '#preview'"));
+            assert.ok(appJsContent.includes("id: 'preview'"));
+        });
+    });
 });
