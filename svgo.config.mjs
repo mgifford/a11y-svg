@@ -22,15 +22,21 @@ export default {
       params: {
         overrides: {
           cleanupIds: false,
-          convertUseToSymbol: false,
-          removeViewBox: false,
-          removeTitle: false,
-          removeDesc: false
+          collapseGroups: false,
+          mergePaths: false,
+          removeDesc: false,
+          removeUnknownsAndDefaults: { keepRoleAttr: true },
+          // These ignore CSS in the file, so they break dark mode, rounded
+          // corners and transforms in some of our samples
+          convertShapeToPath: false,
+          convertTransform: false,
+          inlineStyles: false,
+          moveGroupAttrsToElems: false
         }
       }
     },
-    { name: 'removeMetadata', active: true },
-    { name: 'removeEditorsNSData', active: true },
+    'removeMetadata',
+    'removeEditorsNSData',
     {
       name: 'cleanupNumericValues',
       params: { floatPrecision: 3 }
@@ -38,8 +44,6 @@ export default {
     {
       name: 'convertPathData',
       params: { floatPrecision: 3 }
-    },
-    { name: 'collapseGroups', active: false },
-    { name: 'mergePaths', active: false }
+    }
   ]
 };

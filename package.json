@@ -10,7 +10,7 @@
     "test:regression": "node tests/regression.test.js",
     "test:ai-draft": "node tests/ai-draft.test.js",
     "test": "npm run test:regression && npm run test:features && npm run test:ai-draft && npm run test:jsdom",
-    "svgo": "svgo -c svgo.config.mjs -f ./svg -o ./svg",
+    "svgo": "svgo --config svgo.config.mjs -f ./svg -o ./svg",
     "svg:lint": "node tests/svg.check.js svg/*.svg",
     "axe": "node tests/accessibility.check.js axe",
     "pa11y": "node tests/accessibility.check.js pa11y",

@@ -51,7 +51,7 @@ npm run qa         # runs svg:lint, axe, and pa11y in sequence
 Need to process an individual file? Use the same config with `npx`:
 
 ```bash
-npx svgo -c svgo.config.mjs input.svg -o output.svg
+npx svgo --config svgo.config.mjs input.svg -o output.svg
 ```
 
 > GitHub Pages still serves the browser-only app; these CLI steps are purely optional for maintainers preparing assets.
@@ -160,7 +160,7 @@ Transparency about AI use is a first-class concern for this project.
 
 ### Was AI used to build this project?
 
-**Yes.** [GitHub Copilot Coding Agent](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/coding-agent/about-github-copilot-coding-agent) has been used throughout development to implement features, write tests, refactor code, and author documentation — including this file. OpenAI Codex (GPT-5) was also used for development and documentation updates related to title validation and contrast guidance. Claude Code was used to add the optional AI drafts, with their tests and documentation. The `.github/copilot-instructions.md` and `AGENTS.md` files provide the instructions and guardrails that govern how agents operate in this repository.
+**Yes.** [GitHub Copilot Coding Agent](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/coding-agent/about-github-copilot-coding-agent) has been used throughout development to implement features, write tests, refactor code, and author documentation — including this file. OpenAI Codex (GPT-5) was also used for development and documentation updates related to title validation and contrast guidance. Claude Code was used to add the optional AI drafts, with their tests and documentation. It was also used to update development dependencies, write `tests/svg.check.js` and correct the SVGO configuration. The `.github/copilot-instructions.md` and `AGENTS.md` files provide the instructions and guardrails that govern how agents operate in this repository.
 
 ### Is AI used when running the program?
 
