@@ -1509,7 +1509,12 @@ const App = () => {
                                     // aria-labelledby needs the ids, and SVGO does not count that as using them
                                     cleanupIds: false,
                                     // Removes role="img" by default
-                                    removeUnknownsAndDefaults: { keepRoleAttr: true }
+                                    removeUnknownsAndDefaults: { keepRoleAttr: true },
+                                    // These ignore CSS in the SVG, which can break dark mode, rounded corners and transforms
+                                    convertShapeToPath: false,
+                                    convertTransform: false,
+                                    inlineStyles: false,
+                                    moveGroupAttrsToElems: false
                                 }
                             }
                         },
