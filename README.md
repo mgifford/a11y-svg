@@ -39,7 +39,7 @@ If you want to batch-optimize or audit source SVGs outside the browser UI, run t
 ```bash
 npm install
 npm run svgo       # batch optimize SVGs in ./svg folder
-npm run svg:lint   # structural sanity checks via svglint
+npm run svg:lint   # structural sanity checks (tests/svg.check.js)
 npm run axe        # axe-core WCAG 2.2 AA test of the running app
 npm run pa11y      # Pa11y WCAG 2.0 AA audit of the running app
 npm run test:jsdom # Node.js-based contrast function tests
