@@ -546,11 +546,17 @@ const App = () => {
         const extractMetaFromSvg = (svgString) => {
             try {
                 const doc = new DOMParser().parseFromString(svgString || '', 'image/svg+xml');
-                const tEl = doc.querySelector('title');
-                const dEl = doc.querySelector('desc');
+                const svgEl = doc.querySelector('svg');
+                if (!svgEl) return { title: '', desc: '' };
+                const text = selector => (svgEl.querySelector(selector)?.textContent || '').trim();
+                // Like browsers do, use aria-label as the name unless aria-labelledby refers to some text
+                const isLabelled = (svgEl.getAttribute('aria-labelledby') || '').split(/\s+/)
+                    .some(id => id && doc.getElementById(id)?.textContent.trim());
+                const ariaLabel = isLabelled ? '' : (svgEl.getAttribute('aria-label') || '').trim();
                 return {
-                    title: (tEl && tEl.textContent) ? tEl.textContent.trim() : '',
-                    desc: (dEl && dEl.textContent) ? dEl.textContent.trim() : ''
+                    // A title further down names a part of the drawing, so it is only the last resort
+                    title: ariaLabel || text(':scope > title') || text('title'),
+                    desc: text(':scope > desc')
                 };
             } catch (err) {
                 return { title: '', desc: '' };
@@ -1347,9 +1353,10 @@ const App = () => {
             } else if (effectiveIntent === 'informational') {
                 svgEl.setAttribute('role', 'img');
                 svgEl.removeAttribute('aria-hidden');
+                svgEl.removeAttribute('aria-label'); // The title replaces it
 
                 // Handle Title
-                let titleEl = svgEl.querySelector('title');
+                let titleEl = svgEl.querySelector(':scope > title');
                 if (!titleEl) {
                     titleEl = doc.createElementNS('http://www.w3.org/2000/svg', 'title');
                     svgEl.prepend(titleEl);
@@ -1358,7 +1365,7 @@ const App = () => {
                 const titleId = ensureElementId(titleEl, 'title', doc);
 
                 // Handle Desc
-                let descEl = svgEl.querySelector('desc');
+                let descEl = svgEl.querySelector(':scope > desc');
                 if (effectiveMeta.desc.trim()) {
                     if (!descEl) {
                         descEl = doc.createElementNS('http://www.w3.org/2000/svg', 'desc');
@@ -1581,17 +1588,10 @@ const App = () => {
     const ingestOriginalInput = (rawCode, statusMsg = 'Source updated') => {
         const source = rawCode || '';
         // Seed meta & intent from existing SVG
-        try {
-            const doc = new DOMParser().parseFromString(source, 'image/svg+xml');
-            const svgEl = doc.querySelector('svg');
-            const tEl = svgEl && svgEl.querySelector('title');
-            const dEl = svgEl && svgEl.querySelector('desc');
-            const tText = (tEl && tEl.textContent) ? tEl.textContent.trim() : '';
-            const dText = (dEl && dEl.textContent) ? dEl.textContent.trim() : '';
-            setMeta({ title: tText, desc: dText });
-            setIntent(tText || dText ? 'informational' : 'decorative');
-            metaIsDirtyRef.current = false;
-        } catch (e) { /* ignore parse errors */ }
+        const sourceMeta = extractMetaFromSvg(source);
+        setMeta(sourceMeta);
+        setIntent(sourceMeta.title || sourceMeta.desc ? 'informational' : 'decorative');
+        metaIsDirtyRef.current = false;
 
         setOriginalCode(source);
         setPreviewOriginal(buildLightDarkPreview(source));
