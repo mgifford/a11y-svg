@@ -6,6 +6,7 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'assert';
 import { JSDOM } from 'jsdom';
+import { optimize } from 'svgo';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -230,6 +231,30 @@ describe('Critical Feature Tests', () => {
         it('should keep role="img" and the ids that aria-labelledby needs', () => {
             assert.match(handleOptimize, /cleanupIds: false/);
             assert.match(handleOptimize, /keepRoleAttr: true/);
+        });
+    });
+
+    describe('CSS in the exported SVG', () => {
+        // Run SVGO with the options from app.js itself
+        const start = appJsContent.indexOf('{', appJsContent.indexOf('const result = optimize(optimizedCode, '));
+        const source = appJsContent.slice(start, appJsContent.indexOf('\n                });', start) + 18);
+        const options = new Function(`return ${source};`)();
+        const exportSvg = content => (
+            optimize(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9">${content}</svg>`, options).data
+        );
+
+        it('should not move default colors to where they override dark mode', () => {
+            const svg = exportSvg(`<style>:root{--ink:#111}@media (prefers-color-scheme:dark){:root{--ink:#eee}}
+                .ink{fill:var(--ink)}</style><circle class="ink" r="4"/>`);
+            assert.match(svg, /:root\{--ink:#111\}/);
+            assert.doesNotMatch(svg, / style="/);
+        });
+
+        it('should keep shapes and transforms that CSS can change', () => {
+            const svg = exportSvg(`<style>rect{rx:2px}.spin:hover{transform:rotate(9deg)}</style>
+                <rect width="4" height="4"/><g class="spin" transform="translate(1 2) scale(2)"><path d="M0 0h2v2z"/><path d="M4 4h2v2z"/></g>`);
+            assert.match(svg, /<rect /);
+            assert.match(svg, /<g [^>]*transform="translate\(1 2\) scale\(2\)"/);
         });
     });
 
