@@ -568,6 +568,7 @@ const App = () => {
         const [elementMap, setElementMap] = useState({}); // data-a11y-id -> { orig, attr, isText, isLarge }
         const [a11yStatus, setA11yStatus] = useState('');
         const [currentFileName, setCurrentFileName] = useState('');
+        const [loadError, setLoadError] = useState('');
         const [contrastMode, setContrastMode] = useState('wcag'); // 'wcag' or 'apca'
         const [bgLight, setBgLight] = useState('#ffffff');
         const [bgDark, setBgDark] = useState('#121212');
@@ -1691,59 +1692,44 @@ const App = () => {
 
 
     
-    const fetchRandomSvg = async (attemptsLeft = 3) => {
-        try {
-            setA11yStatus('Loading random sample...');
-            const manifestRes = await fetch('svg/manifest.json');
-            if (manifestRes.ok) {
-                const files = await manifestRes.json();
-                if (files.length > 0) {
-                    // Get the last 3 loaded SVGs from localStorage
-                    const history = JSON.parse(localStorage.getItem('svgHistory') || '[]');
+    const showLoadError = (message) => {
+        setLoadError(message);
+        setA11yStatus(`Error: ${message}`);
+    };
 
-                    // Filter out files that were loaded in the last 3 sessions
-                    const availableFiles = files.filter(f => !history.includes(f));
-                    
-                    // If all files have been used recently, reset history and use all files
-                    const filesToChooseFrom = availableFiles.length > 0 ? availableFiles : files;
-                    
-                    // Select a random file from available options
-                    const randomFile = filesToChooseFrom[Math.floor(Math.random() * filesToChooseFrom.length)];
-                    
-                    // Use encodeURIComponent to handle spaces/special chars in filename
-                    const svgRes = await fetch(`svg/${encodeURIComponent(randomFile)}`);
-                    if (svgRes.ok) {
-                        const text = await svgRes.text();
-                        if (text.trim().length > 0) {
-                            // Update history: add to front, keep only last 3
-                            const newHistory = [randomFile, ...history].slice(0, 3);
-                            localStorage.setItem('svgHistory', JSON.stringify(newHistory));
-                            
-                            setCurrentFileName(randomFile);
-                            ingestOriginalInput(text, `Loaded sample SVG: ${randomFile}`);
-                        } else {
-                            console.error(`SVG file is empty: ${randomFile}`);
-                            if (attemptsLeft > 0) {
-                                setA11yStatus(`${randomFile} is empty, trying another...`);
-                                fetchRandomSvg(attemptsLeft - 1);
-                            } else {
-                                setA11yStatus('Error: All random attempts failed.');
-                            }
-                        }
-                    } else {
-                         console.error(`Failed to load ${randomFile}: ${svgRes.statusText}`);
-                         if (attemptsLeft > 0) {
-                             setA11yStatus(`Failed to load ${randomFile}, trying another...`);
-                             fetchRandomSvg(attemptsLeft - 1);
-                         } else {
-                             setA11yStatus('Error: All random attempts failed.');
-                         }
-                    }
+    const loadSvg = (text, name, statusMsg) => {
+        setLoadError('');
+        setCurrentFileName(name);
+        ingestOriginalInput(text, statusMsg);
+    };
+
+    const fetchRandomSvg = async () => {
+        setA11yStatus('Loading random sample...');
+        try {
+            const manifestRes = await fetch('svg/manifest.json');
+            if (!manifestRes.ok) throw new Error(`svg/manifest.json: ${manifestRes.status}`);
+            const files = await manifestRes.json();
+
+            // Prefer samples that were not among the last 3
+            const history = JSON.parse(localStorage.getItem('svgHistory') || '[]');
+            const unseen = files.filter(f => !history.includes(f));
+            const candidates = (unseen.length > 0 ? unseen : files).sort(() => Math.random() - 0.5);
+
+            // Try another one if a sample does not load
+            for (const randomFile of candidates.slice(0, 4)) {
+                const svgRes = await fetch(`svg/${encodeURIComponent(randomFile)}`);
+                const text = svgRes.ok ? await svgRes.text() : '';
+                if (text.trim()) {
+                    localStorage.setItem('svgHistory', JSON.stringify([randomFile, ...history].slice(0, 3)));
+                    loadSvg(text, randomFile, `Loaded sample SVG: ${randomFile}`);
+                    return;
                 }
+                console.error(`Could not load ${randomFile}: ${svgRes.status}`);
             }
+            throw new Error('None of the samples loaded');
         } catch (err) {
             console.warn('Could not load sample SVG:', err);
-            setA11yStatus(`Error loading sample: ${err.message}`);
+            showLoadError('Could not load a sample. Check your connection, or that the local server is still running.');
         }
     };
 
@@ -2055,12 +2041,11 @@ const App = () => {
         if (file && (file.type === 'image/svg+xml' || file.name.toLowerCase().endsWith('.svg'))) {
             const reader = new FileReader();
             reader.onload = (event) => {
-                setCurrentFileName(file.name);
-                ingestOriginalInput(event.target.result, `Loaded file: ${file.name}`);
+                loadSvg(event.target.result, file.name, `Loaded file: ${file.name}`);
             };
             reader.readAsText(file);
         } else {
-            setA11yStatus('Error: Please drop a valid SVG file.');
+            showLoadError('Please drop a valid SVG file.');
         }
     };
 
@@ -2070,12 +2055,11 @@ const App = () => {
         if (file.type === 'image/svg+xml' || file.name.toLowerCase().endsWith('.svg')) {
             const reader = new FileReader();
             reader.onload = (event) => {
-                setCurrentFileName(file.name);
-                ingestOriginalInput(event.target.result, `Loaded file: ${file.name}`);
+                loadSvg(event.target.result, file.name, `Loaded file: ${file.name}`);
             };
             reader.readAsText(file);
         } else {
-            setA11yStatus('Error: Please choose a valid SVG file.');
+            showLoadError('Please choose a valid SVG file.');
         }
         e.target.value = '';
     };
@@ -2307,6 +2291,13 @@ const App = () => {
                 h('div', { class: 'input-actions' }, [
                     h('button', { class: 'small secondary', onClick: fetchRandomSvg, title: 'Load new sample' }, 'Random')
                 ]),
+                loadError
+                    ? h('p', { class: 'load-message error' }, loadError)
+                    : currentFileName && h('p', { class: 'load-message' }, [
+                        `Loaded: ${currentFileName} `,
+                        // In small windows the preview is further down
+                        h('a', { class: 'preview-link', href: '#preview' }, 'Go to preview')
+                    ]),
                 h('input', { type: 'file', accept: 'image/svg+xml', ref: fileInputRef, style: 'display:none', 'aria-label': 'SVG file', onChange: handleFileInputChange })
             ]),
 
@@ -3068,7 +3059,7 @@ const App = () => {
         h('div', { class: 'sidebar-resizer', onMouseDown: handleSidebarResizerMouseDown, onTouchStart: handleSidebarResizerMouseDown }),
 
         // --- Main Content ---
-        h('main', { class: 'main-content' }, [
+        h('main', { class: 'main-content', id: 'preview', tabIndex: -1 }, [
             
             // Preview Section with Resizer
             h('div', { class: 'preview-container', ref: previewContainerRef, style: `display: grid; grid-template-columns: ${previewSplit}% ${100 - previewSplit}%;` }, [
