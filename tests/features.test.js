@@ -204,4 +204,32 @@ describe('Critical Feature Tests', () => {
             assert.ok(appJsContent.includes("' - Click to auto-fix!'"), 'Badge title should mention click-to-fix');
         });
     });
+
+    describe('Title and description in the exported SVG', () => {
+        const start = appJsContent.indexOf('async function handleOptimize');
+        const handleOptimize = appJsContent.slice(start, appJsContent.indexOf('const commitBeautifiedChange', start));
+
+        it('should use the current title, also when it runs after a delay', () => {
+            assert.match(appJsContent, /accessibilityRef\.current = \{ intent, meta \};/);
+            assert.match(handleOptimize, /\.\.\.accessibilityRef\.current, \.\.\.override/);
+        });
+
+        it('should not bring back a title or description that was removed', () => {
+            assert.ok(!handleOptimize.includes('extractMetaFromSvg'), 'Should not fall back to the text in the code');
+        });
+
+        it('should update the code when someone switches between Decorative and Meaningful', () => {
+            assert.ok(appJsContent.includes("if (e.target.checked) onIntentChange('decorative')"));
+            assert.ok(appJsContent.includes("if (e.target.checked) onIntentChange('informational')"));
+        });
+
+        it('should not export an image without any text alternative', () => {
+            assert.match(handleOptimize, /chosenIntent === 'informational' && !hasText \? 'decorative'/);
+        });
+
+        it('should keep role="img" and the ids that aria-labelledby needs', () => {
+            assert.match(handleOptimize, /cleanupIds: false/);
+            assert.match(handleOptimize, /keepRoleAttr: true/);
+        });
+    });
 });
