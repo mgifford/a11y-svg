@@ -40,8 +40,8 @@ If you want to batch-optimize or audit source SVGs outside the browser UI, run t
 npm install
 npm run svgo       # batch optimize SVGs in ./svg folder
 npm run svg:lint   # structural sanity checks via svglint
-npm run axe        # axe-core WCAG 2.2 AA test against index.html
-npm run pa11y      # Pa11y WCAG 2.0 AA audit of index.html
+npm run axe        # axe-core WCAG 2.2 AA test of the running app
+npm run pa11y      # Pa11y WCAG 2.0 AA audit of the running app
 npm run test:jsdom # Node.js-based contrast function tests
 npm run qa         # runs svg:lint, axe, and pa11y in sequence
 ```
@@ -61,8 +61,9 @@ npx svgo -c svgo.config.mjs input.svg -o output.svg
 Each CLI command focuses on a different failure mode:
 
 - `npm run svg:lint` catches malformed markup, duplicate IDs, and missing namespaces before the SVG reaches the editor.
-- `npm run axe` exercises the shipped `index.html` with axe-core’s WCAG 2.2 AA rules to detect ARIA/semantics regressions.
-- `npm run pa11y` performs a second accessibility pass (keyboard traps, color contrast, etc.) so issues get surfaced even if the UI hasn’t been opened manually.
+- `npm run axe` checks the running app with axe-core’s WCAG 2.0, 2.1 and 2.2 A and AA rules.
+- `npm run pa11y` checks the same screens with Pa11y (HTML_CodeSniffer), which finds different problems.
+- Both open the app from a temporary local server and check light and dark mode, each with a decorative and a meaningful SVG. They need network access for the libraries the app loads, and they fail in CI if they find a problem. Automated checks only find some barriers, so keyboard and screen reader testing is still needed.
 - `npm run test:jsdom` validates contrast calculation functions (WCAG and APCA) using Node.js/VM without browser dependencies.
 
 Use `npm run qa` any time you add new UI features or SVG samples—the combined run will fail fast if any of the guardrails trip. For comprehensive validation including unit tests, run both `npm run qa` and `npm run test:jsdom`.

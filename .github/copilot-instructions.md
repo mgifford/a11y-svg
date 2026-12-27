@@ -35,7 +35,7 @@ Read these documents **before making any changes**:
 3. **After your changes**, run the full QA gate:
    ```bash
    npm test          # 35/35 tests (23 regression + 12 feature + DOM)
-   npm run qa        # svg:lint + axe (WCAG 2.0 AA) + pa11y (WCAG2AA)
+   npm run qa        # svg:lint + axe (WCAG 2.2 AA) + pa11y (WCAG2AA)
    ```
 4. **Never commit** if `npm test` fails — fix the code (or update the test with
    a documented justification) first.

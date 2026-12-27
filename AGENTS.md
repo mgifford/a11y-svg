@@ -94,8 +94,8 @@ npm test  # Must pass 100% (35/35 tests)
 - `npm run test:jsdom` — DOM structure validation
 - `npm run svgo` — Optimize SVGs with accessibility preservation
 - `npm run svg:lint` — Lint SVG assets
-- `npm run axe` — WCAG 2.0 Level AA automated accessibility testing
-- `npm run pa11y` — Additional accessibility validation
+- `npm run axe` — WCAG 2.2 Level AA automated accessibility testing of the running app, in light and dark mode
+- `npm run pa11y` — The same screens with Pa11y, which finds different problems
 - `npm run qa` — Full suite: tests + linting + accessibility
 
 ### Legacy QA Documentation

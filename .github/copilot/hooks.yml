@@ -29,9 +29,9 @@ hooks:
       # Validates: role="img", aria-labelledby, <title>, <desc> presence
       # per SVG_ACCESSIBILITY_BEST_PRACTICES.md §1
 
-    - name: axe automated accessibility audit (WCAG 2.0 AA)
+    - name: axe automated accessibility audit (WCAG 2.2 AA)
       run: npm run axe
-      # Checks the application UI at file://$(pwd)/index.html
+      # Checks the running application in light and dark mode
 
     - name: pa11y accessibility validation (WCAG2AA)
       run: npm run pa11y
@@ -58,7 +58,7 @@ hooks:
 
 - [x] `npm test` — 35/35 tests passing
 - [x] `npm run svg:lint` — SVG assets pass accessibility lint
-- [x] `npm run axe` — WCAG 2.0 AA automated audit passed
+- [x] `npm run axe` — WCAG 2.2 AA automated audit passed
 - [x] `npm run pa11y` — WCAG2AA pa11y validation passed
 
 SVG changes follow the patterns in `SVG_ACCESSIBILITY_BEST_PRACTICES.md`.
