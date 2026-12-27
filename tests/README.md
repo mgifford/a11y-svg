@@ -20,35 +20,7 @@ npm run test:jsdom         # UI/DOM tests
 npm run qa
 ```
 
-## Test Status (Latest Run)
-
-**Regression Tests**: 17/23 passing (74%)
-**Feature Tests**: Structural validation only
-**JSDOM Tests**: Passing
-
-## Known Test Failures (Expected)
-
-These failures indicate issues in the codebase that still need fixing:
-
-### 1. BEAUTIFIED_DISPLAY_SUFFIX constant (2 failures)
-- **Issue**: Regex pattern too strict - constant exists but test pattern doesn't match
-- **Location**: [app.js](app.js#L295)
-- **Status**: False positive - constant is defined, test needs fixing
-
-### 2. Preview key props (2 failures)
-- **Issue**: Test regex doesn't match actual template literal syntax
-- **Location**: [app.js](app.js#L2260), [app.js](app.js#L2271)
-- **Status**: False positive - keys exist, test pattern needs fixing
-
-### 3. buildLightDarkPreview (1 failure)
-- **Issue**: Function uses arrow syntax `const = () => {}` but test expects `function`
-- **Location**: [app.js](app.js#L248)
-- **Status**: False positive - function exists and is complete
-
-### 4. darkOriginals array (1 failure)
-- **Issue**: Variable name may have changed or scope issue
-- **Location**: Tests expect this in lintSvg results
-- **Status**: Needs investigation - verify lint results structure
+All tests must pass. Run them to see the current result; it is not recorded here, because it is soon out of date.
 
 ## Test Categories
 
@@ -56,27 +28,27 @@ These failures indicate issues in the codebase that still need fixing:
 
 Prevents these specific bugs from recurring:
 
-#### ✅ Hooks Scope (2 tests - PASSING)
+#### Hooks Scope
 - **What it prevents**: Hooks (useState, useRef) declared outside App component
 - **Why it matters**: Causes `Cannot read properties of undefined (reading '__H')` runtime error
 - **Previous failure**: Hooks were moved outside component during edits
 
-#### ✅ computeCaretPosition Scope (3 tests - PASSING)
+#### computeCaretPosition Scope
 - **What it prevents**: Function nested in wrong scope or missing from dependencies
 - **Why it matters**: Breaks cursor tracking in editor
 - **Previous failure**: Was incorrectly indented inside lintSvg function
 
-#### ✅ Color Fix Dual-Mode (3 tests - PASSING)
+#### Color Fix Dual-Mode
 - **What it prevents**: Losing dark mode color data when applying fixes
 - **Why it matters**: Fix buttons must preserve data-dark-* attributes  
 - **Previous failure**: Early versions didn't handle darkHex parameter
 
-#### ✅ Preview Update Flow (3 tests - PASSING)
+#### Preview Update Flow
 - **What it prevents**: Edits not reflecting in light/dark previews
 - **Why it matters**: Core feature - users must see changes immediately
 - **Previous failure**: Missing buildLightDarkPreview calls
 
-#### ✅ Syntax Correctness (2 tests - PASSING)
+#### Syntax Correctness
 - **What it prevents**: Catastrophic syntax errors
 - **Why it matters**: Page won't load at all with syntax errors
 - **Previous failure**: Missing closing braces, incomplete functions
@@ -99,6 +71,14 @@ DOM and JSDOM validation:
 - Verifies app.js has required labels and structure
 - Ensures DOM selectors work as expected
 - Validates ARIA attributes
+
+### AI Draft Tests ([tests/ai-draft.test.js](tests/ai-draft.test.js))
+
+The optional AI drafts, with a stand-in for the browser's model. They do not measure how good real drafts are.
+
+### Accessibility Checks ([tests/accessibility.check.js](tests/accessibility.check.js))
+
+`npm run axe` and `npm run pa11y` load the running app in a browser, in light mode, dark mode and at 320px wide. They need internet access, because the app loads its libraries from a CDN.
 
 ## Test Utility ([tests/check-syntax.js](tests/check-syntax.js))
 
@@ -161,7 +141,6 @@ These tests exist because **fixes keep breaking other things**. Each test:
 
 ## Future Improvements
 
-- [ ] Fix regex patterns in failing tests
 - [ ] Add browser-based integration tests
 - [ ] Test actual fix button click behavior
 - [ ] Validate contrast calculations with known values
