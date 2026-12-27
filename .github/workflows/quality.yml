@@ -28,10 +28,8 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci
-      - name: Run JSDOM contrast tests
-        run: npm run test:jsdom
-      - name: Run AI draft tests
-        run: npm run test:ai-draft
+      - name: Run all tests
+        run: npm test
 
   a11y-checks:
     name: Accessibility (axe + pa11y)
