@@ -36,14 +36,17 @@ name: Dependabot Pilot
 #      finished first), auto-merge cannot be queued and this job cannot
 #      merge directly, so it leaves a notice and a human merges it.
 #
-# Uses pull_request_target deliberately so the workflow has write access to
-# label/merge even though Dependabot PRs may run with restricted
-# permissions, but it never checks out, builds, or executes any code from
-# the pull request branch itself — only PR metadata (title, labels, head
-# SHA) is read, and that SHA is used solely to pass to `gh pr merge`.
+# Uses pull_request, not pull_request_target: since December 2026 GitHub blocks
+# pull_request_target on public repositories by default, so every run failed to
+# start. Dependabot's token is read-only by default, but the permissions block
+# below raises it to what labelling and requesting auto-merge need. Pull
+# requests from forks still get a read-only token. The jobs check out only the
+# base commit, never the pull request's own code. A pull request that edits
+# this file runs its edited version, but only Dependabot and people who already
+# have write access get the raised token.
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened, labeled]
 
 permissions:
