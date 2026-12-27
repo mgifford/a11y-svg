@@ -112,6 +112,7 @@ npm test  # Must pass 100% (35/35 tests)
 
 ## File Organization Rules
 - Core application: `index.html`, `app.js`, `styles.css` form the single-page application
+- Optional AI drafts: `ai-draft.js` (model and prompt) and `ai-draft-panel.js` (interface). They must only run after a click, stay on the device, and never change the SVG until the user accepts a draft
 - Configuration: `svgo.config.mjs` must preserve accessibility attributes (`<title>`, `<desc>`, `aria-*`, `role`, `viewBox`, IDs)
 - Test assets: Sample SVGs go in `svg/` with metadata tracked in `svg/manifest.json`
 - Scripts: Utility scripts (remote SVG collection, manifest updates) belong in `scripts/`

@@ -13,6 +13,7 @@ npm test
 # Run individual test suites
 npm run test:regression    # Regression tests
 npm run test:features      # Feature tests  
+npm run test:ai-draft      # Optional AI drafts, with a stand-in for the browser's model
 npm run test:jsdom         # UI/DOM tests
 
 # Run full QA suite (includes linting, accessibility)
