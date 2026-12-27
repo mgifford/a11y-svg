@@ -63,7 +63,7 @@ Each CLI command focuses on a different failure mode:
 - `npm run svg:lint` catches malformed markup, duplicate IDs, and missing namespaces before the SVG reaches the editor.
 - `npm run axe` checks the running app with axe-core’s WCAG 2.0, 2.1 and 2.2 A and AA rules.
 - `npm run pa11y` checks the same screens with Pa11y (HTML_CodeSniffer), which finds different problems.
-- Both open the app from a temporary local server and check light and dark mode, each with a decorative and a meaningful SVG. They need network access for the libraries the app loads, and they fail in CI if they find a problem. Automated checks only find some barriers, so keyboard and screen reader testing is still needed.
+- Both open the app from a temporary local server and check light mode, dark mode and a 320px wide window (the same as 400% zoom), each with a decorative and a meaningful SVG. They need network access for the libraries the app loads, and they fail in CI if they find a problem. Automated checks only find some barriers, so keyboard and screen reader testing is still needed.
 - `npm run test:jsdom` validates contrast calculation functions (WCAG and APCA) using Node.js/VM without browser dependencies.
 
 Use `npm run qa` any time you add new UI features or SVG samples—the combined run will fail fast if any of the guardrails trip. For comprehensive validation including unit tests, run both `npm run qa` and `npm run test:jsdom`.
