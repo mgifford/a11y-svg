@@ -60,15 +60,16 @@ The tool must transform raw SVGs into WCAG 2.2 AA-compliant assets that are perf
 This project follows a **test-driven development** approach to prevent regressions. All code changes MUST pass the test suite before being committed or deployed.
 
 **Test Suite Structure:**
-- `tests/regression.test.js` (23 tests) — Prevents specific bugs that previously broke the application
-- `tests/features.test.js` (12 tests) — Validates critical user workflows and integrations
+- `tests/regression.test.js` — Prevents specific bugs that previously broke the application
+- `tests/features.test.js` — Validates critical user workflows and integrations
+- `tests/ai-draft.test.js` — Optional AI drafts, with a stand-in for the browser's model
 - `tests/ui.test.js` — DOM structure and JSDOM validation
 - `tests/check-syntax.js` — Quick diagnostic utility for syntax/structure verification
 - See [tests/README.md](tests/README.md) for comprehensive test documentation
 
 **Required Before Every Commit:**
 ```bash
-npm test  # Must pass 100% (35/35 tests)
+npm test  # Every test must pass
 ```
 
 **Test Coverage Areas:**
@@ -120,7 +121,7 @@ npm test  # Must pass 100% (35/35 tests)
 - Every JavaScript/HTML file must include the AGPL-3.0 license header
 
 ## Documentation Expectations
-- Keep README.md aligned with these guardrails: zero-build runtime, AGPL-3.0 headers, and the current QA pipeline (`npm test` for 35/35, `npm run qa` for accessibility + linting).
+- Keep README.md aligned with these guardrails: zero-build runtime, AGPL-3.0 headers, and the current QA pipeline (`npm test`, `npm run qa` for accessibility + linting).
 - Reference [SVG_ACCESSIBILITY_BEST_PRACTICES.md](SVG_ACCESSIBILITY_BEST_PRACTICES.md) and [SVG_OPTIMIZATION_BEST_PRACTICES.md](SVG_OPTIMIZATION_BEST_PRACTICES.md) when documenting features or prompting AI-assisted changes.
 - Note any new QA coverage (tests or scripts) in README.md so maintainers understand which checks protect a change.
 - **AI Disclosure**: Whenever an AI agent contributes to this project, it MUST update the `## 🤖 AI Disclosure` section of README.md to accurately reflect which LLM(s) were involved, how they were used (development, CI/CD, runtime), and whether any browser-based AI is enabled. Only disclose tools that were genuinely used — do not fabricate or omit entries.
@@ -139,13 +140,37 @@ npm test  # Must pass 100% (35/35 tests)
 4. If tests fail, fix code or update tests (with clear justification)
 5. Test manually in browser at http://localhost:8008
 6. Run `npm run qa` for full accessibility validation
-7. Commit only when all tests pass (35/35)
+7. Commit only when all tests pass
 
 **When Tests Fail:**
 - Check [tests/README.md](tests/README.md) for failure explanations
 - Use `node tests/check-syntax.js` for quick diagnostics
 - Each test documents the specific bug it prevents
 - If legitimate change requires test updates, document why in commit message
+
+## Lessons Learned
+
+**Checks**
+- A passing check proves nothing until you have seen it fail. The axe and Pa11y checks once passed without testing the app. After changing a check, break something on purpose and confirm that it is caught.
+- Most tests in `tests/features.test.js` search the source code for text. They do not show that a feature works, so also try it in a browser.
+- Automated checks do not replace testing with a keyboard, a screen reader and 400% zoom. Say which of these you did, and do not claim the others.
+- Don't write the number of tests in the documentation. It is soon wrong.
+
+**Interface**
+- Show results and errors as visible text near the control, as well as in the live region. A live region alone tells sighted users nothing, and in small windows the preview is far below the controls.
+- Test at 320px wide, which matches 400% zoom on a 1280px wide window, in light and dark mode.
+- Don't pass a function with optional parameters straight to `onClick`. It receives the click event as its first argument.
+
+**SVG titles**
+- When another SVG is loaded, clear everything that came from the previous one. Titles from an earlier image have ended up in exported files.
+- An existing `aria-label` is an accessible name. Keep it as the title, and never export an empty `<title>`.
+
+**Optional AI**
+- The tests use a stand-in for the browser's model. They show that the interface works, not that the drafts are good.
+
+**Pull requests**
+- Look at the check results before describing them in a pull request.
+- Branches are deleted after merging, so point testers to `main` or the live site once a change is merged.
 
 ## Code Style Guidelines
 - Use ES modules with CDN imports (no bundler)

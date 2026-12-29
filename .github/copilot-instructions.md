@@ -30,11 +30,11 @@ Read these documents **before making any changes**:
    headers, SVG a11y preservation, SVGO profiles, and full dev workflow.
 2. **Run the baseline tests** before touching any code:
    ```bash
-   npm test          # must pass 35/35
+   npm test          # must pass completely
    ```
 3. **After your changes**, run the full QA gate:
    ```bash
-   npm test          # 35/35 tests (23 regression + 12 feature + DOM)
+   npm test          # regression + features + AI drafts + DOM
    npm run qa        # svg:lint + axe (WCAG 2.2 AA) + pa11y (WCAG2AA)
    ```
 4. **Never commit** if `npm test` fails — fix the code (or update the test with

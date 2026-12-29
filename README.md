@@ -27,7 +27,7 @@ No build process required! All dependencies are loaded via CDN.
 
 ### 🧪 Tests & QA
 
-- `npm test` runs the full 35-test suite (23 regression, 12 features, UI/DOM) and must pass before shipping changes.
+- `npm test` runs the full test suite (regression, features, AI drafts, UI/DOM) and must pass before shipping changes.
 - `npm run qa` chains `svg:lint`, `axe`, and `pa11y` to ensure accessibility and structural integrity.
 - `npm run test:regression`, `npm run test:features`, and `npm run test:jsdom` target specific suites when iterating.
 - The browser runtime remains zero-build; CLI scripts are optional guardrails for maintainers preparing assets.
@@ -160,7 +160,7 @@ Transparency about AI use is a first-class concern for this project.
 
 ### Was AI used to build this project?
 
-**Yes.** [GitHub Copilot Coding Agent](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/coding-agent/about-github-copilot-coding-agent) has been used throughout development to implement features, write tests, refactor code, and author documentation — including this file. OpenAI Codex (GPT-5) was also used for development and documentation updates related to title validation and contrast guidance. Claude Code was used to add the optional AI drafts, with their tests and documentation. It was also used to update development dependencies, write `tests/svg.check.js` and correct the SVGO configuration. The `.github/copilot-instructions.md` and `AGENTS.md` files provide the instructions and guardrails that govern how agents operate in this repository.
+**Yes.** [GitHub Copilot Coding Agent](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/coding-agent/about-github-copilot-coding-agent) has been used throughout development to implement features, write tests, refactor code, and author documentation — including this file. OpenAI Codex (GPT-5) was also used for development and documentation updates related to title validation and contrast guidance. Claude Code was used to add the optional AI drafts, with their tests and documentation. It was also used to fix accessibility problems, wrong titles in exported SVGs and the layout in small windows, update development dependencies, write `tests/svg.check.js` and correct the SVGO configuration. The `.github/copilot-instructions.md` and `AGENTS.md` files provide the instructions and guardrails that govern how agents operate in this repository.
 
 ### Is AI used when running the program?
 
@@ -221,7 +221,7 @@ a11y-svg/
 │   └── remote/         # Remote SVG examples
 └── tests/              # Test suites
    ├── contrast.test.js   # Contrast calculation validation
-   ├── regression.test.js # Regression harness (23 tests)
+   ├── regression.test.js # Regression harness
    ├── features.test.js   # Feature and integration coverage
    ├── ai-draft.test.js   # Optional AI drafts, with a stand-in for the model
    └── ui.test.js         # DOM structure and JSDOM validation

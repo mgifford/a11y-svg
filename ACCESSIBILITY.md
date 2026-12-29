@@ -19,7 +19,7 @@ We believe **accessibility is a subset of quality**. A11y-SVG-Studio is designed
 | Metric | Status / Value |
 | :--- | :--- |
 | **WCAG Level** | 2.2 AA (Target & Maintained) |
-| **Test Suite** | ✅ 35/35 tests passing (23 regression, 12 features) |
+| **Test Suite** | `npm test`: regression, features, AI drafts and DOM structure; must pass before merge |
 | **Automated Testing** | axe-core (WCAG 2.2 AA), Pa11y (WCAG 2.0 AA), [github/accessibility-scanner](https://github.com/github/accessibility-scanner) (GitHub Pages) |
 | **Test Coverage** | `npm test` + `npm run qa` required before merge |
 | **Known Issues** | [View open accessibility issues](https://github.com/mgifford/a11y-svg/issues?q=is%3Aissue+is%3Aopen+label%3Aaccessibility) |
@@ -89,13 +89,14 @@ We implement [Carie Fisher's Accessible SVG patterns](https://www.smashingmagazi
 All changes must pass the comprehensive test and QA suite:
 
 ```bash
-npm test      # Run full 35-test suite (required)
+npm test      # Run full test suite (required)
 npm run qa    # Run linting + accessibility audit (required)
 ```
 
 ### Test Suite Structure
-- **`tests/regression.test.js`** (23 tests) — Prevents known bugs
-- **`tests/features.test.js`** (12 tests) — Validates workflows
+- **`tests/regression.test.js`** — Prevents known bugs
+- **`tests/features.test.js`** — Validates workflows
+- **`tests/ai-draft.test.js`** — Optional AI drafts, with a stand-in for the model
 - **`tests/ui.test.js`** — DOM structure validation
 - **`tests/check-syntax.js`** — Quick diagnostic utility
 
@@ -140,7 +141,7 @@ required for the scanner to file and track those issues.
 
 ### Definition of Done for Accessibility
 All contributions must:
-1. ✅ Pass `npm test` (35/35 tests)
+1. ✅ Pass `npm test`
 2. ✅ Pass `npm run qa` (linting + accessibility)
 3. ✅ Maintain AGPL-3.0 license headers
 4. ✅ Preserve zero-build philosophy

@@ -17,11 +17,12 @@ hooks:
     - name: Install dev dependencies
       run: npm ci --prefer-offline
 
-    - name: Run full test suite (35/35 required)
+    - name: Run full test suite (all must pass)
       run: npm test
       # Tests covered:
-      #   regression.test.js  – 23 tests preventing known regressions
-      #   features.test.js    – 12 tests for critical user workflows
+      #   regression.test.js  – tests preventing known regressions
+      #   features.test.js    – tests for critical user workflows
+      #   ai-draft.test.js    – optional AI drafts, with a stand-in for the model
       #   ui.test.js          – DOM structure / JSDOM validation
 
     - name: Lint SVG assets for accessibility
@@ -56,7 +57,7 @@ hooks:
 
 ## Accessibility Compliance Summary
 
-- [x] `npm test` — 35/35 tests passing
+- [x] `npm test` — all tests passing
 - [x] `npm run svg:lint` — SVG assets pass accessibility lint
 - [x] `npm run axe` — WCAG 2.2 AA automated audit passed
 - [x] `npm run pa11y` — WCAG2AA pa11y validation passed
