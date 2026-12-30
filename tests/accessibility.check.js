@@ -3,12 +3,12 @@
  * Copyright (C) 2026 Mike Gifford and contributors
  * Licensed under the GNU Affero General Public License, version 3 or later.
  *
- * Checks the running app with axe-core or Pa11y (HTML_CodeSniffer), in light and
- * dark mode and in a narrow window, with a decorative and a meaningful SVG. Fails
- * if either tool finds a problem, if the narrow window needs sideways scrolling,
- * or if the app does not load.
+ * Checks the running app with axe-core, in light and dark mode and in a narrow
+ * window, with a decorative and a meaningful SVG. Fails if axe-core finds a
+ * problem, if the narrow window needs sideways scrolling, or if the app does not
+ * load.
  *
- * Usage: node tests/accessibility.check.js axe|pa11y
+ * Usage: node tests/accessibility.check.js
  * Needs network access, because the app loads its libraries from esm.sh.
  */
 
@@ -17,16 +17,11 @@ import http from 'http';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import axe from 'axe-core';
-import pa11y from 'pa11y';
 import puppeteer from 'puppeteer';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
-
-// Unique ids are no longer required in WCAG 2.2 (4.1.1 is obsolete). The light and
-// dark previews show the same SVG twice, so its ids are on the page twice.
-const PA11Y_IGNORE = ['WCAG2AA.Principle4.Guideline4_1.4_1_1.F77'];
 
 // Has a color that fails contrast, so that the lint panel has suggestions in it
 const SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100">
@@ -41,25 +36,16 @@ const SCREENS = [
     { name: '320px wide', theme: 'light', width: 320, height: 256 }
 ];
 
-const TOOLS = {
-    async axe(page) {
-        await page.evaluate(axe.source);
-        const { violations, passes } = await page.evaluate(
-            tags => window.axe.run(document, { runOnly: tags }), AXE_TAGS
-        );
-        if (!passes.length) throw new Error('axe-core did not check anything.');
-        return violations.flatMap(({ id, help, nodes }) => nodes.map(node => (
-            `${id}: ${help}\n    ${node.target.join(' ')}\n    ${node.failureSummary.replace(/\s*\n\s*/g, ' ')}`
-        )));
-    },
-    async pa11y(page, browser) {
-        const { issues } = await pa11y(page.url(), {
-            browser, page, ignoreUrl: true, standard: 'WCAG2AA', viewport: page.viewport(),
-            ignore: PA11Y_IGNORE
-        });
-        return issues.map(({ code, message, selector }) => `${code}: ${message}\n    ${selector}`);
-    }
-};
+async function runAxe(page) {
+    await page.evaluate(axe.source);
+    const { violations, passes } = await page.evaluate(
+        tags => window.axe.run(document, { runOnly: tags }), AXE_TAGS
+    );
+    if (!passes.length) throw new Error('axe-core did not check anything.');
+    return violations.flatMap(({ id, help, nodes }) => nodes.map(node => (
+        `${id}: ${help}\n    ${node.target.join(' ')}\n    ${node.failureSummary.replace(/\s*\n\s*/g, ' ')}`
+    )));
+}
 
 function startServer() {
     const server = http.createServer((request, response) => {
@@ -112,7 +98,7 @@ function findOverflow(page) {
     });
 }
 
-async function checkScreen(browser, url, screen, runTool) {
+async function checkScreen(browser, url, screen) {
     const page = await openApp(browser, url, screen);
     const results = [];
     for (const intent of ['decorative', 'meaningful']) {
@@ -121,17 +107,10 @@ async function checkScreen(browser, url, screen, runTool) {
             isMeaningful => Boolean(document.querySelector('.meta-fields')) === isMeaningful, {}, intent === 'meaningful'
         );
         await new Promise(resolve => setTimeout(resolve, 1500)); // The app updates its results after a delay
-        const problems = [...await runTool(page, browser), ...await findOverflow(page)];
+        const problems = [...await runAxe(page), ...await findOverflow(page)];
         results.push({ name: `${screen.name}, ${intent} SVG`, problems });
     }
     return results;
-}
-
-const toolName = process.argv[2];
-const runTool = TOOLS[toolName];
-if (!runTool) {
-    console.error('Usage: node tests/accessibility.check.js axe|pa11y');
-    process.exit(2);
 }
 
 const server = await startServer();
@@ -140,10 +119,10 @@ const browser = await puppeteer.launch({ args: process.env.CI ? ['--no-sandbox']
 try {
     const url = `http://127.0.0.1:${server.address().port}/`;
     const results = (await Promise.all(
-        SCREENS.map(screen => checkScreen(browser, url, screen, runTool))
+        SCREENS.map(screen => checkScreen(browser, url, screen))
     )).flat();
     for (const { name, problems } of results) {
-        console.log(`${problems.length ? '✗' : '✓'} ${toolName}, ${name}: ${problems.length} problems`);
+        console.log(`${problems.length ? '✗' : '✓'} axe, ${name}: ${problems.length} problems`);
         problems.forEach(problem => console.log(`  ${problem}`));
     }
     if (results.some(({ problems }) => problems.length)) process.exitCode = 1;

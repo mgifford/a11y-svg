@@ -78,7 +78,7 @@ The optional AI drafts, with a stand-in for the browser's model. They do not mea
 
 ### Accessibility Checks ([tests/accessibility.check.js](tests/accessibility.check.js))
 
-`npm run axe` and `npm run pa11y` load the running app in a browser, in light mode, dark mode and at 320px wide. They need internet access, because the app loads its libraries from a CDN.
+`npm run axe` loads the running app in a browser, in light mode, dark mode and at 320px wide. It needs internet access, because the app loads its libraries from a CDN.
 
 ## Test Utility ([tests/check-syntax.js](tests/check-syntax.js))
 

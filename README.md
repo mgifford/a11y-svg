@@ -28,7 +28,7 @@ No build process required! All dependencies are loaded via CDN.
 ### 🧪 Tests & QA
 
 - `npm test` runs the full test suite (regression, features, AI drafts, UI/DOM) and must pass before shipping changes.
-- `npm run qa` chains `svg:lint`, `axe`, and `pa11y` to ensure accessibility and structural integrity.
+- `npm run qa` chains `test`, `svg:lint`, and `axe` to ensure accessibility and structural integrity.
 - `npm run test:regression`, `npm run test:features`, and `npm run test:jsdom` target specific suites when iterating.
 - The browser runtime remains zero-build; CLI scripts are optional guardrails for maintainers preparing assets.
 
@@ -41,9 +41,8 @@ npm install
 npm run svgo       # batch optimize SVGs in ./svg folder
 npm run svg:lint   # structural sanity checks (tests/svg.check.js)
 npm run axe        # axe-core WCAG 2.2 AA test of the running app
-npm run pa11y      # Pa11y WCAG 2.0 AA audit of the running app
 npm run test:jsdom # Node.js-based contrast function tests
-npm run qa         # runs svg:lint, axe, and pa11y in sequence
+npm run qa         # runs test, svg:lint, and axe in sequence
 ```
 
 `npm run svgo` reads every file in `./svg`, applies `svgo.config.mjs`, and writes the results back in-place while preserving accessibility metadata (IDs, `<title>`, `<desc>`, `viewBox`, etc.). The other scripts confirm the resulting markup stays accessible without needing to open a browser.
@@ -62,8 +61,8 @@ Each CLI command focuses on a different failure mode:
 
 - `npm run svg:lint` catches malformed markup, duplicate IDs, and missing namespaces before the SVG reaches the editor.
 - `npm run axe` checks the running app with axe-core’s WCAG 2.0, 2.1 and 2.2 A and AA rules.
-- `npm run pa11y` checks the same screens with Pa11y (HTML_CodeSniffer), which finds different problems.
-- Both open the app from a temporary local server and check light mode, dark mode and a 320px wide window (the same as 400% zoom), each with a decorative and a meaningful SVG. They need network access for the libraries the app loads, and they fail in CI if they find a problem. Automated checks only find some barriers, so keyboard and screen reader testing is still needed.
+- It opens the app from a temporary local server and checks light mode, dark mode and a 320px wide window (the same as 400% zoom), each with a decorative and a meaningful SVG. It needs network access for the libraries the app loads, and it fails in CI if it finds a problem. Automated checks only find some barriers, so keyboard and screen reader testing is still needed.
+- In CI, a [shared site check](ACCESSIBILITY.md#shared-site-check) also looks for JavaScript errors, missing files and broken internal links on the page as it first loads.
 - `npm run test:jsdom` validates contrast calculation functions (WCAG and APCA) using Node.js/VM without browser dependencies.
 
 Use `npm run qa` any time you add new UI features or SVG samples—the combined run will fail fast if any of the guardrails trip. For comprehensive validation including unit tests, run both `npm run qa` and `npm run test:jsdom`.
@@ -160,7 +159,7 @@ Transparency about AI use is a first-class concern for this project.
 
 ### Was AI used to build this project?
 
-**Yes.** [GitHub Copilot Coding Agent](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/coding-agent/about-github-copilot-coding-agent) has been used throughout development to implement features, write tests, refactor code, and author documentation — including this file. OpenAI Codex (GPT-5) was also used for development and documentation updates related to title validation and contrast guidance. Claude Code was used to add the optional AI drafts, with their tests and documentation. It was also used to fix accessibility problems, wrong titles in exported SVGs and the layout in small windows, update development dependencies, write `tests/svg.check.js` and correct the SVGO configuration. The `.github/copilot-instructions.md` and `AGENTS.md` files provide the instructions and guardrails that govern how agents operate in this repository.
+**Yes.** [GitHub Copilot Coding Agent](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/coding-agent/about-github-copilot-coding-agent) has been used throughout development to implement features, write tests, refactor code, and author documentation — including this file. OpenAI Codex (GPT-5) was also used for development and documentation updates related to title validation and contrast guidance. Claude Code was used to add the optional AI drafts, with their tests and documentation. It was also used to fix accessibility problems, wrong titles in exported SVGs and the layout in small windows, update development dependencies, write `tests/svg.check.js`, replace Pa11y with the shared site check and correct the SVGO configuration. The `.github/copilot-instructions.md` and `AGENTS.md` files provide the instructions and guardrails that govern how agents operate in this repository.
 
 ### Is AI used when running the program?
 

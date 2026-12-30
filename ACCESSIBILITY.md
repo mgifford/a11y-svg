@@ -20,7 +20,7 @@ We believe **accessibility is a subset of quality**. A11y-SVG-Studio is designed
 | :--- | :--- |
 | **WCAG Level** | 2.2 AA (Target & Maintained) |
 | **Test Suite** | `npm test`: regression, features, AI drafts and DOM structure; must pass before merge |
-| **Automated Testing** | axe-core (WCAG 2.2 AA), Pa11y (WCAG 2.0 AA), [github/accessibility-scanner](https://github.com/github/accessibility-scanner) (GitHub Pages) |
+| **Automated Testing** | axe-core (WCAG 2.2 AA) with an SVG open, [shared site check](#shared-site-check), [github/accessibility-scanner](https://github.com/github/accessibility-scanner) (GitHub Pages) |
 | **Test Coverage** | `npm test` + `npm run qa` required before merge |
 | **Known Issues** | [View open accessibility issues](https://github.com/mgifford/a11y-svg/issues?q=is%3Aissue+is%3Aopen+label%3Aaccessibility) |
 | **CI/CD Enforcement** | ✅ Strict (PRs fail if tests don't pass) |
@@ -108,8 +108,15 @@ See [tests/README.md](tests/README.md) for comprehensive test documentation.
 - `npm run test:jsdom` — Contrast calculation validation
 - `npm run svgo` — Optimize SVGs preserving accessibility
 - `npm run svg:lint` — Structural SVG validation
-- `npm run axe` — WCAG 2.2 AA automated testing
-- `npm run pa11y` — WCAG 2.0 AA accessibility audit
+- `npm run axe` — WCAG 2.2 AA automated testing of the running app
+
+### Shared Site Check
+The `Site check` job in [`quality.yml`](.github/workflows/quality.yml) runs on every pull request. It uses the [shared site check](https://github.com/mgifford/tune-my-repos/blob/main/ACCESSIBILITY.md) kept in the tune-my-repos repository.
+
+- It opens the app as it first loads, in light and dark mode. It fails on problems the live site does not already have: axe-core failures for WCAG 2.2 A and AA rules, JavaScript errors, missing files and broken internal links.
+- It lists results axe-core could not decide, and sideways scrolling at 320 CSS pixels, for a person to review.
+- It does not open an SVG. `npm run axe` does that, with a decorative and a meaningful SVG.
+- Neither tests forced colours or assistive technology. To see the results, open the job summary.
 
 ### Automated Coverage
 Our automated testing covers:
@@ -224,7 +231,6 @@ This project relies on vetted accessibility resources. For a comprehensive machi
 
 - **Testing Tools**
   - [axe DevTools](https://www.deque.com/axe/devtools/)
-  - [Pa11y](https://pa11y.org/)
   - [WAVE Web Accessibility Evaluation Tool](https://wave.webaim.org/)
 
 - **Standards & Specifications**
