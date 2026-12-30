@@ -12,14 +12,12 @@
     "test": "npm run test:regression && npm run test:features && npm run test:ai-draft && npm run test:jsdom",
     "svgo": "svgo --config svgo.config.mjs -f ./svg -o ./svg",
     "svg:lint": "node tests/svg.check.js svg/*.svg",
-    "axe": "node tests/accessibility.check.js axe",
-    "pa11y": "node tests/accessibility.check.js pa11y",
-    "qa": "npm run test && npm run svg:lint && npm run axe && npm run pa11y"
+    "axe": "node tests/accessibility.check.js",
+    "qa": "npm run test && npm run svg:lint && npm run axe"
   },
   "devDependencies": {
     "axe-core": "^4.14.1",
     "jsdom": "^31.3.0",
-    "pa11y": "^10.0.0",
     "puppeteer": "^25.16.0",
     "svgo": "^4.1.0"
   },

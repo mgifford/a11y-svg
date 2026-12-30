@@ -96,7 +96,6 @@ npm test  # Every test must pass
 - `npm run svgo` — Optimize SVGs with accessibility preservation
 - `npm run svg:lint` — Lint SVG assets
 - `npm run axe` — WCAG 2.2 Level AA automated accessibility testing of the running app, in light mode, dark mode and at 320px wide
-- `npm run pa11y` — The same screens with Pa11y, which finds different problems
 - `npm run qa` — Full suite: tests + linting + accessibility
 
 ### Legacy QA Documentation
@@ -151,7 +150,7 @@ npm test  # Every test must pass
 ## Lessons Learned
 
 **Checks**
-- A passing check proves nothing until you have seen it fail. The axe and Pa11y checks once passed without testing the app. After changing a check, break something on purpose and confirm that it is caught.
+- A passing check proves nothing until you have seen it fail. The accessibility checks once passed without testing the app. After changing a check, break something on purpose and confirm that it is caught.
 - Most tests in `tests/features.test.js` search the source code for text. They do not show that a feature works, so also try it in a browser.
 - Automated checks do not replace testing with a keyboard, a screen reader and 400% zoom. Say which of these you did, and do not claim the others.
 - Don't write the number of tests in the documentation. It is soon wrong.

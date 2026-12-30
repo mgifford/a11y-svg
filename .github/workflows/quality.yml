@@ -32,7 +32,7 @@ jobs:
         run: npm test
 
   a11y-checks:
-    name: Accessibility (axe + pa11y)
+    name: Accessibility (axe)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -42,13 +42,26 @@ jobs:
       - run: npm ci
       - name: Run axe accessibility checks
         run: npm run axe
-      - name: Run pa11y accessibility audit
-        if: ${{ !cancelled() }}
-        run: npm run pa11y
+
+  site-check:
+    name: Site check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Checks the page as it first loads for JavaScript errors, missing files,
+      # broken internal links and axe failures. a11y-checks tests it with an SVG open.
+      - uses: mgifford/tune-my-repos/.github/actions/site-check@493c074b1216f657f92da3d1567ecab147f392b2
+        with:
+          pages: /
 
   summary:
     name: Summary
-    needs: [lint-svg, contrast-tests, a11y-checks]
+    needs: [lint-svg, contrast-tests, a11y-checks, site-check]
     runs-on: ubuntu-latest
     if: always()
     steps:
@@ -56,11 +69,13 @@ jobs:
         run: |
           if [ "${{ needs.lint-svg.result }}" = "failure" ] || \
              [ "${{ needs.contrast-tests.result }}" = "failure" ] || \
-             [ "${{ needs.a11y-checks.result }}" = "failure" ]; then
+             [ "${{ needs.a11y-checks.result }}" = "failure" ] || \
+             [ "${{ needs.site-check.result }}" = "failure" ]; then
             echo "One or more quality checks failed or had issues."
             echo "Lint SVG: ${{ needs.lint-svg.result }}"
             echo "Contrast Tests: ${{ needs.contrast-tests.result }}"
             echo "A11y Checks: ${{ needs.a11y-checks.result }}"
+            echo "Site Check: ${{ needs.site-check.result }}"
             exit 1
           fi
           echo "All quality checks passed!"

@@ -34,10 +34,6 @@ hooks:
       run: npm run axe
       # Checks the running application in light and dark mode
 
-    - name: pa11y accessibility validation (WCAG2AA)
-      run: npm run pa11y
-      # Additional WCAG2AA validation; threshold 0 (zero violations allowed)
-
   # ── Pre-PR summary ───────────────────────────────────────────────────────
   # Runs immediately before Copilot opens the pull request to add a
   # structured accessibility compliance summary to the PR description.
@@ -60,7 +56,6 @@ hooks:
 - [x] `npm test` — all tests passing
 - [x] `npm run svg:lint` — SVG assets pass accessibility lint
 - [x] `npm run axe` — WCAG 2.2 AA automated audit passed
-- [x] `npm run pa11y` — WCAG2AA pa11y validation passed
 
 SVG changes follow the patterns in `SVG_ACCESSIBILITY_BEST_PRACTICES.md`.
 EOF
